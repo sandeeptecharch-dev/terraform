@@ -1,0 +1,15 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowAssumeTerraformEnvRoles",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": [
+        "arn:aws:iam::111122223333:role/TerraformDevRole",
+        "arn:aws:iam::111122223333:role/TerraformStagingRole",
+        "arn:aws:iam::111122223333:role/TerraformProdRole"
+      ]
+    }
+  ]
+}

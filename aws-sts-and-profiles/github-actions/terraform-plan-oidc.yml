@@ -1,0 +1,64 @@
+# GitHub Actions: run terraform plan using STS + OIDC (no access keys stored in GitHub!)
+# To use: copy this file to .github/workflows/terraform-plan-oidc.yml at your REPO ROOT.
+# One-time AWS setup:
+#   1. IAM -> Identity providers -> Add OpenID Connect provider
+#        URL: https://token.actions.githubusercontent.com   Audience: sts.amazonaws.com
+#   2. Create role GitHubActionsTerraformRole with trust policy iam/github-oidc-trust-policy.json
+#      and a permissions policy (e.g. PowerUserAccess for this lab)
+#   3. Add repo variable AWS_ACCOUNT_ID (Settings -> Secrets and variables -> Actions -> Variables)
+
+name: terraform-plan-oidc
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment"
+        required: true
+        default: dev
+        type: choice
+        options: [dev, staging, prod]
+  pull_request:
+    paths:
+      - "terraform/aws-sts-and-profiles/terraform-multi-env/**"
+
+permissions:
+  id-token: write   # needed to request the OIDC token
+  contents: read
+
+env:
+  TF_DIR: terraform/aws-sts-and-profiles/terraform-multi-env
+  ENVIRONMENT: ${{ github.event.inputs.environment || 'dev' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Calls STS AssumeRoleWithWebIdentity and exports temporary keys
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/GitHubActionsTerraformRole
+          role-session-name: gha-${{ github.run_id }}
+          aws-region: ap-south-1
+
+      - name: Who am I?
+        run: aws sts get-caller-identity
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform init / validate / plan
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init -input=false
+          terraform fmt -check
+          terraform validate
+          terraform plan -input=false \
+            -var-file=envs/${ENVIRONMENT}.tfvars \
+            -var="base_profile=" \
+            -var="role_arn="
+          # base_profile="" and role_arn="" -> Terraform uses the temporary
+          # keys that the OIDC step exported (GitHubActionsTerraformRole).
+          # For a real pipeline, also configure the S3 backend so state is not lost.

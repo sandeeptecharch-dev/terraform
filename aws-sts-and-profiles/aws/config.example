@@ -1,0 +1,41 @@
+# ~/.aws/config  (Linux/macOS)   |   %USERPROFILE%\.aws\config  (Windows)
+# Copy the parts you need into your real file. Replace 111122223333 with YOUR account ID
+# (run: aws sts get-caller-identity --profile terraform  -> "Account").
+
+# ---- Base profiles (have long-term access keys in ~/.aws/credentials) ----
+[default]
+region = ap-south-1
+output = json
+
+[profile terraform]
+region = ap-south-1
+output = json
+
+[profile sandy]
+region = ap-south-1
+output = json
+
+# ---- Environment profiles (NO keys; CLI calls STS AssumeRole for you) ----
+# source_profile = which keys are used to ask STS for temporary credentials
+# role_arn       = which role you become
+
+[profile dev]
+role_arn       = arn:aws:iam::111122223333:role/TerraformDevRole
+source_profile = terraform
+region         = ap-south-1
+role_session_name = my-dev
+
+[profile staging]
+role_arn       = arn:aws:iam::111122223333:role/TerraformStagingRole
+source_profile = terraform
+region         = ap-south-1
+role_session_name = my-staging
+
+# Production: also requires an MFA code every time a new session starts
+[profile prod]
+role_arn       = arn:aws:iam::111122223333:role/TerraformProdRole
+source_profile = terraform
+mfa_serial     = arn:aws:iam::111122223333:mfa/terraform-user
+region         = ap-south-1
+duration_seconds = 3600
+role_session_name = my-prod
