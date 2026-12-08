@@ -1,0 +1,7 @@
+#!/bin/bash
+dnf install -y nginx
+cat > /usr/share/nginx/html/index.html <<HTML
+<h1>${project} (${environment})</h1>
+<p>Built with Terraform: VPC, subnet, IGW, route table, security group, EC2.</p>
+HTML
+systemctl enable --now nginx
