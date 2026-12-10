@@ -1,0 +1,9 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# saved plans can contain secrets: never commit them
+tfplan
+tfplan.txt
+tfplan.json
