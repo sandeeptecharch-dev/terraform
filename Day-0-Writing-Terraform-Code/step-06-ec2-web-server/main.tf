@@ -2,6 +2,15 @@
 # Order Terraform will use (from references, you never write the order):
 #   data sources -> security group -> SG rules -> EC2 instance
 
+# Manage the default VPC
+resource "aws_default_vpc" "default" {
+  tags = {
+    Name        = "Default-VPC"
+    Environment = "Development"
+    ManagedBy   = "Terraform"
+  }
+}
+
 # 1. Security group (a firewall) in the default VPC
 resource "aws_security_group" "web" {
   name        = "tf-day1-web-sg"

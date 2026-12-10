@@ -1,0 +1,12 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+tfplan
+
+
+# Terraform lock files (optional)
+**/.terraform.lock.hcl
+
+# Practice directory
+/practice/
