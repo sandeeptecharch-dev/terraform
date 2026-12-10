@@ -1,4 +1,4 @@
-# Terraform Day 0: Introduction and Setup
+# Terraform: Introduction and Setup
 
 > **Week 10 of the DevOps roadmap.** Goal for today: understand *what* Terraform is, *why* teams use it, *how* it works inside, and get your laptop ready (Terraform + AWS CLI + an IAM user).
 
