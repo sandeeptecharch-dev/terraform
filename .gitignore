@@ -10,3 +10,21 @@ tfplan
 
 # Practice directory
 /practice/
+# Ignore all image files
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.svg
+*.bmp
+*.ico
+*.tiff
+
+# Ignore image folders
+images/
+image/
+assets/images/
+uploads/
+
+
