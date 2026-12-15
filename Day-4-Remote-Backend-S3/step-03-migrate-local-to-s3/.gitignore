@@ -1,0 +1,7 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+tfplan
+
+# DO commit .terraform.lock.hcl and backend.hcl (no secrets in it)
